@@ -31,6 +31,8 @@ function buildProtobuf(
     const params = new URLSearchParams(query);
     const deviceId = params.get("device_id") ?? "";
     const versionName = params.get("version_name") ?? "";
+    const deviceType = params.get("device_type") || "P30";
+    const osVersion = params.get("os_version") || "10";
 
     // 空 stub / 空 query 时都对 16 字节全零求 SM3
     const bodyHash = sm3Prefix6(xssStub === "" ? new Uint8Array(16) : decodeStub(xssStub));
@@ -55,16 +57,13 @@ function buildProtobuf(
         .varint(12, timestamp * 2) // createTime
         .bytes(13, bodyHash)
         .bytes(14, queryHash)
-        .message(15, (sub) => {
-            sub.varint(1, 1).varint(2, 1).varint(3, 1).varint(7, 3348294860);
-        })
-        .string(16, "") // sec_device_id
-        .string(20, "none") // pskVersion
-        .varint(21, config.callType)
+        .varint(20, config.callType)
         .message(23, (sub) => {
-            sub.string(1, "NX551J").varint(2, 8196).varint(4, 2162219008);
+            sub.string(1, deviceType)
+                .string(2, osVersion)
+                .string(3, "googleplay")
+                .varint(4, 1342177280);
         })
-        .varint(25, 2)
         .toBytes();
 }
 
